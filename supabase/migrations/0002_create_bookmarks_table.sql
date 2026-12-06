@@ -23,17 +23,6 @@ DROP POLICY IF EXISTS "Users can view their own bookmarks" ON public.bookmarks;
 DROP POLICY IF EXISTS "Users can insert their own bookmarks" ON public.bookmarks;
 DROP POLICY IF EXISTS "Users can delete their own bookmarks" ON public.bookmarks;
 
--- Create permissive policies (service role/key assumed)
-CREATE POLICY "Users can view their own bookmarks" ON public.bookmarks
-    FOR SELECT USING (true);
-
-CREATE POLICY "Users can insert their own bookmarks" ON public.bookmarks
-    FOR INSERT WITH CHECK (true);
-
-CREATE POLICY "Users can delete their own bookmarks" ON public.bookmarks
-    FOR DELETE USING (true);
-
--- Policy comments
-COMMENT ON POLICY "Users can view their own bookmarks" ON public.bookmarks IS 'Next-Auth 사용자를 위한 정책 - 서비스 롤 키로 인증';
-COMMENT ON POLICY "Users can insert their own bookmarks" ON public.bookmarks IS 'Next-Auth 사용자를 위한 정책 - 서비스 롤 키로 인증';
-COMMENT ON POLICY "Users can delete their own bookmarks" ON public.bookmarks IS 'Next-Auth 사용자를 위한 정책 - 서비스 롤 키로 인증';
+-- The server scopes every operation to the NextAuth session user.
+REVOKE ALL ON public.bookmarks FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.bookmarks TO service_role;

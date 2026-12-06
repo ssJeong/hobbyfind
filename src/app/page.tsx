@@ -6,7 +6,6 @@ import { HeroSection } from '@/components/layout/hero-section';
 import { CategoryFilter } from '@/components/hobby/category-filter';
 import { HobbyGrid } from '@/components/hobby/hobby-grid';
 import { hobbies } from '@/lib/data/hobbies';
-import { Toaster } from '@/components/ui/toaster';
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -52,7 +51,6 @@ export default function Home() {
         </div>
       </main>
 
-      <Toaster />
     </div>
   );
 }

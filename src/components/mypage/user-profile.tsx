@@ -10,7 +10,7 @@ interface UserProfileProps {
   bookmarkCount?: number;
 }
 
-export function UserProfile({ user, bookmarkCount = 0 }: UserProfileProps) {
+export function UserProfile({ user, bookmarkCount }: UserProfileProps) {
   const getInitials = (name: string) => {
     return name
       .split(' ')
@@ -62,7 +62,7 @@ export function UserProfile({ user, bookmarkCount = 0 }: UserProfileProps) {
           
           <div className="text-right">
             <div className="text-2xl font-bold text-brand-red">
-              {bookmarkCount}
+              {bookmarkCount ?? '—'}
             </div>
             <div className="text-sm text-gray-600">북마크</div>
           </div>

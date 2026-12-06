@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
         { 
           success: false,
           message: '잘못된 요청입니다.',
-          errors: error.errors 
+          errors: error.issues
         },
         { status: 400 }
       );

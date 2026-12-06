@@ -15,12 +15,9 @@ CREATE INDEX IF NOT EXISTS idx_users_username ON public.users(username);
 -- Enable Row Level Security
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 
--- Create RLS policies for users table
-CREATE POLICY "Users can view their own profile" ON public.users
-    FOR SELECT USING (auth.uid()::text = id::text);
-
-CREATE POLICY "Users can update their own profile" ON public.users
-    FOR UPDATE USING (auth.uid()::text = id::text);
+-- NextAuth checks identity in server routes; no direct browser access.
+REVOKE ALL ON public.users FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.users TO service_role;
 
 -- Create function to update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()

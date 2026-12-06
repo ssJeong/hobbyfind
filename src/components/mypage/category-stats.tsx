@@ -28,7 +28,7 @@ export function CategoryStats({ stats, totalCount }: CategoryStatsProps) {
     art: '🎨',
   };
 
-  const sortedCategories = Object.entries(stats).sort(([, a], [, b]) => b - a);
+  const sortedCategories = Object.entries(stats).filter(([, count]) => count > 0).sort(([, a], [, b]) => b - a);
 
   const getPercentage = (count: number) => {
     return totalCount > 0 ? Math.round((count / totalCount) * 100) : 0;
@@ -61,14 +61,14 @@ export function CategoryStats({ stats, totalCount }: CategoryStatsProps) {
               <div className="text-sm text-gray-600">총 북마크</div>
             </div>
             <div className="text-center p-4 bg-neutral-light rounded-lg">
-              <div className="text-2xl font-bold text-brand-teal">{Object.keys(stats).length}</div>
+              <div className="text-2xl font-bold text-brand-teal">{sortedCategories.length}</div>
               <div className="text-sm text-gray-600">활성 카테고리</div>
             </div>
             <div className="text-center p-4 bg-neutral-light rounded-lg">
               <div className="text-2xl font-bold text-brand-gold">
                 {mostPopular ? categoryNames[mostPopular[0] as keyof typeof categoryNames] : '-'}
               </div>
-              <div className="text-sm text-gray-600">가장 인기</div>
+              <div className="text-sm text-gray-600">가장 많이 저장한 분야</div>
             </div>
           </div>
 
@@ -116,7 +116,7 @@ export function CategoryStats({ stats, totalCount }: CategoryStatsProps) {
               </div>
               <div>
                 <h3 className="font-semibold text-neutral-dark mb-1">
-                  {categoryNames[mostPopular[0] as keyof typeof categoryNames]} 취미를 가장 좋아하시는군요!
+                  {categoryNames[mostPopular[0] as keyof typeof categoryNames]} 취미를 가장 많이 저장했어요
                 </h3>
                 <p className="text-sm text-gray-600">
                   총 {totalCount}개 중 {mostPopular[1]}개({getPercentage(mostPopular[1])}%)가 {categoryNames[mostPopular[0] as keyof typeof categoryNames]} 카테고리입니다.

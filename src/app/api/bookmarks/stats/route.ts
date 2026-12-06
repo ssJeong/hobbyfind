@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { getBookmarkStats, getBookmarkedHobbiesWithDetails } from '@/lib/bookmark-utils';
+import { getBookmarkedHobbiesWithDetails } from '@/lib/bookmark-utils';
+import { summarizeBookmarks } from '@/lib/bookmark-summary';
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,18 +15,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const [stats, bookmarkedHobbies] = await Promise.all([
-      getBookmarkStats(session.user.id),
-      getBookmarkedHobbiesWithDetails(session.user.id),
-    ]);
+    const bookmarkedHobbies = await getBookmarkedHobbiesWithDetails(session.user.id);
     
     return NextResponse.json({
       success: true,
-      data: {
-        stats,
-        totalCount: bookmarkedHobbies.length,
-        categoryCount: Object.keys(stats).length,
-      },
+      data: summarizeBookmarks(bookmarkedHobbies),
     });
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {

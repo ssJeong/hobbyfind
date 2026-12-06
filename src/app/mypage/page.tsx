@@ -7,10 +7,12 @@ import { Topbar } from '@/components/layout/topbar';
 import { BookmarkedHobbyGrid } from '@/components/mypage/bookmarked-hobby-grid';
 import { CategoryStats } from '@/components/mypage/category-stats';
 import { UserProfile } from '@/components/mypage/user-profile';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Bookmark, BarChart3, User } from 'lucide-react';
+import { Bookmark, BarChart3 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { summarizeBookmarks } from '@/lib/bookmark-summary';
 
 import type { BookmarkedHobby } from '@/lib/bookmark-utils';
 
@@ -19,38 +21,30 @@ export default function MyPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [bookmarkedHobbies, setBookmarkedHobbies] = useState<BookmarkedHobby[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [stats, setStats] = useState<Record<string, number>>({});
-  const [totalCount, setTotalCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const { stats, totalCount } = summarizeBookmarks(bookmarkedHobbies);
 
   // 북마크 데이터 로드
   const loadBookmarkData = useCallback(async () => {
     if (!session?.user?.id) return;
     
     setIsLoading(true);
+    setLoadError(null);
     try {
-      const [bookmarksResponse, statsResponse] = await Promise.all([
-        fetch('/api/bookmarks'),
-        fetch('/api/bookmarks/stats'),
-      ]);
-
-      if (!bookmarksResponse.ok || !statsResponse.ok) throw new Error('북마크 조회 실패');
-      if (bookmarksResponse.ok) {
-        const bookmarksData = await bookmarksResponse.json();
-        setBookmarkedHobbies(bookmarksData.data);
-      }
-
-      if (statsResponse.ok) {
-        const statsData = await statsResponse.json();
-        setStats(statsData.data.stats);
-        setTotalCount(statsData.data.totalCount);
-      }
+      const response = await fetch('/api/bookmarks', { cache: 'no-store' });
+      if (!response.ok) throw new Error('북마크 조회 실패');
+      const result = await response.json();
+      setBookmarkedHobbies(result.data);
+      return true;
     } catch (error) {
+      setLoadError('북마크 데이터를 불러올 수 없습니다. 다시 시도해주세요.');
       toast({
         title: '데이터 로드 실패',
         description: '북마크 데이터를 불러올 수 없습니다.',
         variant: 'destructive',
       });
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -60,7 +54,7 @@ export default function MyPage() {
   useEffect(() => {
     if (status === 'loading') return;
     
-    if (!session) {
+    if (!session?.user?.id) {
       toast({
         title: '로그인이 필요합니다',
         description: '마이페이지를 이용하려면 로그인해주세요.',
@@ -70,7 +64,7 @@ export default function MyPage() {
     } else {
       loadBookmarkData();
     }
-  }, [session, status, router, toast, loadBookmarkData]);
+  }, [session?.user?.id, status, router, toast, loadBookmarkData]);
 
   // 로딩 중이거나 로그인하지 않은 경우
   if (status === 'loading') {
@@ -110,18 +104,8 @@ export default function MyPage() {
       });
 
       if (response.ok) {
-        setBookmarkedHobbies(prev => prev.filter(hobby => hobby.id !== hobbyId));
-        setTotalCount(prev => prev - 1);
-        
-        // 통계 업데이트
-        const updatedStats = { ...stats };
-        const removedHobby = bookmarkedHobbies.find(h => h.id === hobbyId);
-        if (removedHobby) {
-          updatedStats[removedHobby.category] = Math.max(0, (updatedStats[removedHobby.category] || 0) - 1);
-          setStats(updatedStats);
-        }
-        
-        toast({
+        const refreshed = await loadBookmarkData();
+        if (refreshed) toast({
           title: '북마크 제거됨',
           description: '북마크에서 제거했습니다.',
         });
@@ -158,10 +142,19 @@ export default function MyPage() {
 
           {/* 사용자 프로필 카드 */}
           <div className="mb-8">
-            <UserProfile user={session.user} bookmarkCount={totalCount} />
+            <UserProfile user={session.user} bookmarkCount={isLoading || loadError ? undefined : totalCount} />
           </div>
 
-          {/* 탭 네비게이션 */}
+          {loadError ? (
+            <Card>
+              <CardContent className="space-y-4 p-6">
+                <p role="alert">{loadError}</p>
+                <Button onClick={() => void loadBookmarkData()}>다시 시도</Button>
+              </CardContent>
+            </Card>
+          ) : isLoading ? (
+            <p role="status">북마크를 불러오는 중입니다...</p>
+          ) : (
           <Tabs defaultValue="bookmarks" className="space-y-6">
             <TabsList className="grid w-full grid-cols-2 lg:w-auto">
               <TabsTrigger value="bookmarks" className="flex items-center gap-2">
@@ -210,6 +203,7 @@ export default function MyPage() {
 
 
           </Tabs>
+          )}
         </div>
       </main>
     </div>

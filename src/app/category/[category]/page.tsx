@@ -8,7 +8,6 @@ import { Topbar } from '@/components/layout/topbar';
 import { HobbyGrid } from '@/components/hobby/hobby-grid';
 import { CategoryFilter } from '@/components/hobby/category-filter';
 import { hobbies, getHobbiesByCategory } from '@/lib/data/hobbies';
-import { Toaster } from '@/components/ui/toaster';
 import { ArrowLeft, TrendingUp, Users, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -157,9 +156,9 @@ export default function CategoryPage() {
               <Card className="text-center">
                 <CardContent className="p-4">
                   <div className="text-2xl font-bold text-brand-teal mb-1">
-                    인기
+                    3가지
                   </div>
-                  <div className="text-sm text-gray-600">카테고리</div>
+                  <div className="text-sm text-gray-600">취미 카테고리</div>
                 </CardContent>
               </Card>
               <Card className="text-center">
@@ -240,7 +239,7 @@ export default function CategoryPage() {
                 {info.name} 취미 추천
               </h2>
               <p className="text-gray-600">
-                이 카테고리에서 가장 인기 있는 취미들을 확인해보세요
+                이 카테고리의 취미 중 세 가지를 먼저 살펴보세요
               </p>
             </div>
             
@@ -276,7 +275,6 @@ export default function CategoryPage() {
         </div>
       </main>
 
-      <Toaster />
     </div>
   );
 }

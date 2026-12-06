@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import Providers from './providers';
 import { AuthProvider } from '@/components/auth/auth-provider';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'HobbyFind - 새로운 취미를 발견하세요',
@@ -19,7 +20,7 @@ export default function RootLayout({
       <body
         className="antialiased"
       >
-        <Providers><AuthProvider>{children}</AuthProvider></Providers>
+        <Providers><AuthProvider>{children}<Toaster /></AuthProvider></Providers>
       </body>
     </html>
   );
