@@ -1,0 +1,60 @@
+import { hobbies } from '@/lib/data/hobbies';
+import { checkMutationOrigin } from '@/lib/request-security';
+import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { removeBookmark } from '@/lib/bookmark-utils';
+import { z } from 'zod';
+
+const removeBookmarkSchema = z.object({
+  hobbyId: z.string().refine(id => hobbies.some(hobby => hobby.id === id), '존재하지 않는 취미입니다.'),
+});
+
+export async function DELETE(request: NextRequest) {
+  const denied = checkMutationOrigin(request);
+  if (denied) return denied;
+  try {
+    const session = await getServerSession(authOptions);
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { message: '로그인이 필요합니다.' },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+    const { hobbyId } = removeBookmarkSchema.parse(body);
+
+    await removeBookmark(session.user.id, hobbyId);
+    
+    return NextResponse.json({
+      success: true,
+      message: '북마크에서 제거되었습니다.',
+    });
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Error removing bookmark:', error);
+    }
+    
+    if (error instanceof SyntaxError) return NextResponse.json({ message: '잘못된 요청입니다.' }, { status: 400 });
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { 
+          success: false,
+          message: '잘못된 요청입니다.',
+          errors: error.errors 
+        },
+        { status: 400 }
+      );
+    }
+    
+    return NextResponse.json(
+      { 
+        success: false,
+        message: error instanceof Error ? error.message : '북마크를 제거할 수 없습니다.' 
+      },
+      { status: 500 }
+    );
+  }
+}
