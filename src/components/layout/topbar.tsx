@@ -5,7 +5,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ChevronDown, User, Menu, LogOut, Heart } from 'lucide-react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 const categories = [
@@ -16,18 +15,11 @@ const categories = [
 
 export function Topbar() {
   const { data: session, status } = useSession();
-  const router = useRouter();
   const { toast } = useToast();
 
   const handleLogout = async () => {
     try {
-      await signOut({ redirect: false });
-      toast({
-        title: '로그아웃 완료',
-        description: '안전하게 로그아웃되었습니다.',
-      });
-      router.push('/');
-      router.refresh();
+      await signOut({ callbackUrl: '/' });
     } catch (error) {
       toast({
         title: '로그아웃 실패',
