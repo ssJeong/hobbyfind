@@ -3,9 +3,10 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { User, Mail, Calendar } from 'lucide-react';
+import type { Session } from 'next-auth';
 
 interface UserProfileProps {
-  user: any;
+  user: Session['user'];
   bookmarkCount?: number;
 }
 
@@ -24,6 +25,7 @@ export function UserProfile({ user, bookmarkCount = 0 }: UserProfileProps) {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'Asia/Seoul',
     });
   };
 

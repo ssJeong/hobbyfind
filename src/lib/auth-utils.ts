@@ -138,6 +138,17 @@ export async function authenticateUser(loginData: LoginData): Promise<User> {
   return user;
 }
 
+export async function getUserCreatedAt(id: string): Promise<string | undefined> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('users')
+    .select('created_at')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error('가입일을 불러올 수 없습니다.');
+  return data?.created_at ?? undefined;
+}
+
 // 사용자 ID로 사용자 조회
 export async function getUserById(id: string): Promise<User | null> {
   const supabase = await createClient();

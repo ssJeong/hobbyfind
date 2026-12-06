@@ -1,6 +1,6 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { authenticateUser } from "./auth-utils";
+import { authenticateUser, getUserCreatedAt } from "./auth-utils";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -25,6 +25,7 @@ export const authOptions: NextAuthOptions = {
             id: user.id,
             email: user.email,
             name: user.username,
+            createdAt: user.created_at,
           };
         } catch (error) {
           if (process.env.NODE_ENV === 'development') {
@@ -45,6 +46,11 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.email = user.email;
         token.name = user.name;
+        token.createdAt = user.createdAt;
+      }
+      // Upgrade sessions issued before the signup date was included.
+      if (!token.createdAt && token.id) {
+        token.createdAt = await getUserCreatedAt(token.id);
       }
       return token;
     },
@@ -53,6 +59,7 @@ export const authOptions: NextAuthOptions = {
         session.user.id = token.id as string;
         session.user.email = token.email as string;
         session.user.name = token.name as string;
+        session.user.createdAt = token.createdAt;
       }
       return session;
     },
@@ -73,6 +80,7 @@ declare module "next-auth" {
       name?: string | null;
       email?: string | null;
       image?: string | null;
+      createdAt?: string;
     };
   }
 
@@ -80,6 +88,7 @@ declare module "next-auth" {
     id: string;
     email: string;
     name: string;
+    createdAt?: string;
   }
 }
 
@@ -88,5 +97,6 @@ declare module "next-auth/jwt" {
     id: string;
     email: string;
     name: string;
+    createdAt?: string;
   }
 }
